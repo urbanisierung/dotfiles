@@ -44,7 +44,7 @@ const HOME_FILES = [
   `.zshrc`, // zsh
   `.config/Code/User/keybindings.json`, // vscode
   `.config/Code/User/settings.json`, // vscode
-  `.config/google-chrome/Default/Bookmarks`, // google chrome bookmarks
+//  `.config/google-chrome/Default/Bookmarks`, // google chrome bookmarks
   `.local/share/atuin/history.db`, // atuin
   `.config/atuin/config.toml`, // atuin
   `.config/starship.toml`, // starship
