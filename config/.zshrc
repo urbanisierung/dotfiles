@@ -1,77 +1,194 @@
 # ###############################################################################
-# ZSHRC
+# ZSHRC: no framework. Was ~470 ms (nvm 300 + 2x compinit 195), now ~30 ms.
+# Measure: for i in 1 2 3 4 5; do /usr/bin/time -f %e zsh -i -c exit; done
+# Profile: zmodload zsh/zprof as first line, zprof as last line.
 # ###############################################################################
 
-export PATH=$PATH:/home/adam/.bin/bin
-export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
-export USE_GKE_GCLOUD_AUTH_PLUGIN=True
+# --- path & env ----------------------------------------------------------------
+typeset -U path PATH
+export OMARCHY_PATH=$HOME/.local/share/omarchy
+export PNPM_HOME=$HOME/.local/share/pnpm
+export FLYCTL_INSTALL=$HOME/.fly
+export NVM_DIR=$HOME/.nvm
+path=(
+  $HOME/.vite-plus/bin                     # node/npm/bun (vite-plus), as before
+  $HOME/.opencode/bin
+  $HOME/.cargo/bin
+  $FLYCTL_INSTALL/bin
+  $HOME/.local/bin
+  $OMARCHY_PATH/bin
+  $PNPM_HOME/bin
+  $NVM_DIR/versions/node/*/bin(Nn[-1])     # global npm CLIs of the newest nvm node, without loading nvm
+  $HOME/.atuin/bin
+  $path
+)
+export EDITOR=nano SUDO_EDITOR=nano
+export BAT_THEME=ansi MANROFFOPT=-c MANPAGER="sh -c 'col -bx | bat -l man -p'"
+export GTK_IM_MODULE=fcitx                 # belongs in the Hyprland env; kept so nothing changes
+export MAGIC_EE_KEY_FILE=$HOME/.config/magic/ee.key
 
-export ZSH=$HOME/.oh-my-zsh
-export EDITOR="nano"
-ZSH_THEME="agnoster"
-plugins=(git zsh-autosuggestions kubectl kube-ps1)
-source $ZSH/oh-my-zsh.sh
+# nvm: loaded on first use only (it cost ~300 ms per shell)
+nvm() { unfunction nvm; source $NVM_DIR/nvm.sh; nvm "$@" }
 
-# ###############################################################################
-# CUSTOM CONFIGS
-# ###############################################################################
-
-source ~/.config/envvars/aliases.env
-source ~/.config/envvars/completion-for-pnpm.zsh
-
-# -------------------------------------------------------------------------------
-# THIRD PARTIES
-
-export FLYCTL_INSTALL="/home/adam/.fly"
-export PATH="$FLYCTL_INSTALL/bin:$PATH"
-
-export GOPATH=/usr/local/go/bin
-export PATH=$PATH:$GOPATH
-
-export PATH="$PATH:/opt/nvim-linux64/bin"
-
-export XDG_DATA_DIRS="$XDG_DATA_DIRS:/var/lib/flatpak/exports/share"
-export XDG_DATA_DIRS="$XDG_DATA_DIRS:/home/adam/.local/share/flatpak/exports/share"
-
-# asdf
-. "$HOME/.asdf/asdf.sh"
-. "$HOME/.asdf/completions/asdf.bash"
-
-PROMPT='$(kube_ps1)'$PROMPT
-
-function zshaddhistory() {
-  echo "${1%%$'\n'}|${PWD}   " >> ~/.zsh_history_ext
+# --- cache: _cached <name> <cmd...> sources cmd's output; regenerated when the binary changes
+_zc=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
+[[ -d $_zc ]] || mkdir -p $_zc
+_cached() {
+  local f=$_zc/$1.zsh bin=${commands[$2]}
+  [[ -n $bin ]] || return 0
+  if [[ ! -s $f || $bin -nt $f ]]; then
+    "${@:2}" >| $f 2>/dev/null || { rm -f $f; return 0 }
+    zcompile $f 2>/dev/null
+  fi
+  source $f
 }
 
-### Added by Zinit's installer
-if [[ ! -f $HOME/.local/share/zinit/zinit.git/zinit.zsh ]]; then
-    print -P "%F{33} %F{220}Installing %F{33}ZDHARMA-CONTINUUM%F{220} Initiative Plugin Manager (%F{33}zdharma-continuum/zinit%F{220})…%f"
-    command mkdir -p "$HOME/.local/share/zinit" && command chmod g-rwX "$HOME/.local/share/zinit"
-    command git clone https://github.com/zdharma-continuum/zinit "$HOME/.local/share/zinit/zinit.git" && \
-        print -P "%F{33} %F{34}Installation successful.%f%b" || \
-        print -P "%F{160} The clone has failed.%f%b"
-fi
+# --- options & history ---------------------------------------------------------
+HISTFILE=$HOME/.zsh_history HISTSIZE=50000 SAVEHIST=10000
+setopt extended_history hist_expire_dups_first hist_ignore_dups hist_ignore_space hist_verify share_history
+setopt auto_cd auto_pushd pushd_ignore_dups pushd_minus complete_in_word always_to_end
+setopt interactive_comments long_list_jobs no_flow_control
 
-source "$HOME/.local/share/zinit/zinit.git/zinit.zsh"
-autoload -Uz _zinit
-(( ${+_comps} )) && _comps[zinit]=_zinit
+# --- completion: full check at most once a day, else trust the dump ------------
+autoload -Uz compinit
+zmodload zsh/complist
+() {
+  if (( $# )); then compinit -C -d $_zc/zcompdump
+  else compinit -d $_zc/zcompdump; { zcompile $_zc/zcompdump } &!
+  fi
+} $_zc/zcompdump(N.mh-24)
+zstyle ':completion:*' matcher-list 'm:{[:lower:][:upper:]}={[:upper:][:lower:]}' 'r:|=*' 'l:|=* r:|=*'
+zstyle ':completion:*' menu select
+zstyle ':completion:*' special-dirs true
+zstyle ':completion:*' use-cache yes
+zstyle ':completion:*' cache-path $_zc/compcache
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*:cd:*' tag-order local-directories directory-stack path-directories
+zstyle ':completion:*:*:*:*:processes' command "ps -u $USER -o pid,user,comm -w -w"
+zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#) ([0-9a-z-]#)*=01;34=0=01'
 
-# ###############################################################################
-# FURHTER TERMINAL CUSTOMIZATIONS
-# ###############################################################################
+# --- keys (emacs; atuin rebinds Up and Ctrl-R below) ---------------------------
+bindkey -e
+autoload -Uz edit-command-line up-line-or-beginning-search down-line-or-beginning-search
+zle -N edit-command-line
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^X^E' edit-command-line
+bindkey '^[[A' up-line-or-beginning-search
+bindkey '^[OA' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search
+bindkey '^[OB' down-line-or-beginning-search
+bindkey '^[[1;5C' forward-word
+bindkey '^[[1;5D' backward-word
+bindkey '^[[3;5~' kill-word
+bindkey '^[[3~' delete-char
+bindkey '^[[H' beginning-of-line
+bindkey '^[OH' beginning-of-line
+bindkey '^[[F' end-of-line
+bindkey '^[OF' end-of-line
+bindkey '^[[Z' reverse-menu-complete
+bindkey ' ' magic-space
 
-eval "$(atuin init zsh)"
-eval "$(starship init zsh)"
-source <(fx --comp zsh)
-export PATH=/home/adam/.local/share/zinit/polaris/bin:/home/adam/.asdf/shims:/home/adam/.asdf/bin:/home/adam/.fly/bin:/home/adam/.krew/bin:/home/adam/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/adam/.local/bin:/home/adam/.cargo/bin:/var/lib/flatpak/exports/bin:/.local/share/flatpak/exports/bin:/home/adam/.bin/bin:/usr/local/go/bin:/opt/nvim-linux64/bin:/home/adam/bin
+# --- aliases & functions (only what history shows in use) -----------------------
+git_current_branch() { git branch --show-current 2>/dev/null }
+git_main_branch() {
+  local b
+  for b in main trunk mainline default master; do
+    git show-ref -q --verify refs/heads/$b && { print $b; return }
+  done
+  print master
+}
+alias gl='git pull' gco='git checkout' gcb='git checkout -b' gcm='git checkout $(git_main_branch)'
+alias gcam='git commit --all --message' gpsup='git push --set-upstream origin $(git_current_branch)'
+alias ls='eza -lh --group-directories-first --icons=auto' lsa='ls -a' ll='ls -lh' l='ls -lah'
+alias lt='eza --tree --level=2 --long --icons --git'
+alias ..='cd ..' ...='cd ../..' ....='cd ../../..' md='mkdir -p' k=kubectl
+alias -- -='cd -'
+for _i in {1..9}; do alias $_i="cd -$_i"; done; unset _i
+alias grep='grep --color=auto --exclude-dir={.bzr,CVS,.git,.hg,.svn,.idea,.tox,.venv,venv}'
+open() { xdg-open "$@" >/dev/null 2>&1 &! }
 
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+# cd = zoxide-backed (omarchy's zd)
+_cached zoxide zoxide init zsh
+zd() {
+  if (( ! $# )); then builtin cd ~
+  elif [[ -d $1 || $1 == -* || $# -gt 1 ]]; then builtin cd "$@"
+  elif z "$@"; then printf '\U000F17A9 '; pwd
+  else print -u2 "Error: Directory not found"; return 1
+  fi
+}
+alias cd=zd
 
-# bun completions
-[ -s "/home/adam/.bun/_bun" ] && source "/home/adam/.bun/_bun"
+# --- personal files (may override the aliases above) ----------------------------
+for _f in ~/.config/envvars-exports/{ai.env,aliases.env,completion-for-pnpm.zsh} \
+  ~/github.com/urbanisierung/ai-kit-personal/dotfiles/.zshrc.ai; do
+  [[ -r $_f ]] && source $_f
+done
+unset _f
 
-# bun
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
+# --- tools (cached init scripts) -------------------------------------------------
+_cached fzf fzf --zsh                       # Ctrl-T files, Alt-C dirs, ** completion
+_cached atuin atuin init zsh                # after fzf: atuin owns Ctrl-R and Up
+_cached wt wt config shell init zsh
+_cached entire entire completion zsh
+_cached kubectl kubectl completion zsh      # `k` completes too (aliases expand)
+_cached magic magic init zsh
+
+# --- prompt: agnoster look, one git call, no prompt_subst -----------------------
+# kubeon/kubeoff toggle the k8s context segment (off by default, as before)
+# PROMPT_GIT_UNTRACKED=normal counts untracked files as dirty (slower in big repos)
+kubeon() { _p_kube=1 }
+kubeoff() { _p_kube= }
+_p_seg() {
+  if [[ -n $_p_bg && $1 != $_p_bg ]]; then _p+="%K{$1}%F{$_p_bg}"$''"%F{$2}"
+  else _p+="%K{$1}%F{$2}"; fi
+  _p_bg=$1 _p+=" $3 "
+}
+_p_ingit() {
+  local d=$PWD
+  while true; do
+    [[ -e $d/.git ]] && return 0
+    [[ $d == / || -z $d ]] && return 1
+    d=${d:h}
+  done
+}
+_prompt() {
+  local st=$? sym= out b kc ctx
+  _p= _p_bg=
+  (( st )) && sym+='%F{red}✘'
+  (( UID == 0 )) && sym+='%F{yellow}⚡'
+  (( ${#jobstates} )) && sym+='%F{cyan}⚙'
+  _p_seg black default "${sym:+$sym }%f%n@%m"
+  _p_seg blue black '%~'
+  if [[ -n $_p_kube ]]; then
+    kc=${${KUBECONFIG:-$HOME/.kube/config}%%:*}
+    [[ -r $kc ]] && ctx=${${(M)${(f)"$(<$kc)"}:#current-context:*}#current-context: }
+    [[ -n $ctx ]] && _p_seg cyan black "⎈ ${ctx//\%/%%}"
+  fi
+  if _p_ingit && out=$(GIT_OPTIONAL_LOCKS=0 command git status --porcelain=v2 --branch \
+      --untracked-files=${PROMPT_GIT_UNTRACKED:-no} 2>/dev/null); then
+    out=$'\n'$out
+    b=${${out#*$'\n'\# branch.head }%%$'\n'*}
+    [[ $b == '(detached)' ]] && b="➦ ${${${out#*$'\n'\# branch.oid }%%$'\n'*}[1,7]}"
+    b=$''" ${b//\%/%%}"
+    local staged= dirty=
+    [[ $out == *$'\n'[12u]' '[^.]* ]] && staged=' ✚'
+    [[ $out == *$'\n'[12u]' '?[^.]* || $out == *$'\n''? '* ]] && dirty=' ±'
+    if [[ -n $staged$dirty ]]; then _p_seg yellow black "$b$staged$dirty"
+    else _p_seg green black "$b"; fi
+  fi
+  PROMPT="$_p%k%F{$_p_bg}"$''"%f "
+}
+precmd_functions=(_prompt ${precmd_functions:#_prompt})
+
+# --- autosuggestions last (wraps widgets defined above) --------------------------
+ZSH_AUTOSUGGEST_MANUAL_REBIND=1 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=200
+for _f in /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+  $HOME/.oh-my-zsh/custom/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh; do
+  [[ -r $_f ]] && { source $_f; break }
+done
+unset _f
+
+# --- PATH hygiene: drop relative (./bin) and missing entries -------------------
+path=(${path:#[^/]*})
+path=($^path(N-/))
