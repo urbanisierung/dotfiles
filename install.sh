@@ -39,10 +39,6 @@ sudo apt install pulseaudio pavucontrol pactl blueman -y
 sudo -v
 curl https://rclone.org/install.sh | sudo bash
 
-# arandr
-# https://christian.amsuess.com/tools/arandr/
-sudo apt install arandr -y
-
 # CopyQ
 # https://github.com/hluk/CopyQ
 sudo add-apt-repository ppa:hluk/copyq
@@ -52,9 +48,6 @@ sudo apt install copyq -y
 # flameshot
 # https://flameshot.org/#download
 sudo apt install flameshot -y
-
-# font awesome
-sudo apt install fonts-font-awesome
 
 # atuin
 # https://atuin.sh/
@@ -73,10 +66,10 @@ echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.clou
 sudo apt-get update && sudo apt-get install google-cloud-cli
 sudo apt install kubectl
 TELEPORT_EDITION="cloud"
-TELEPORT_DOMAIN=example.teleport.sh
+TELEPORT_DOMAIN=example.teleport.sh # set in private repo
 TELEPORT_VERSION="$(curl https://$TELEPORT_DOMAIN/v1/webapi/automaticupgrades/channel/stable/cloud/version | sed 's/v//')"
 curl https://cdn.teleport.dev/install-v17.2.1.sh | bash -s ${TELEPORT_VERSION?} ${TELEPORT_EDITION?}
-tsh login --proxy=camunda.teleport.sh --auth=okta
+# tsh login --proxy=<private> (see private repo)
 
 # #######################################################
 # Docker
