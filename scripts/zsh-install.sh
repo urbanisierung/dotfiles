@@ -26,6 +26,7 @@ if ! err=$(zsh -i -c exit 2>&1 >/dev/null </dev/null) || [ -n "$err" ]; then
   exit 1
 fi
 
+[ -e "$HOME/.zshrc.local" ] || echo "note: no ~/.zshrc.local (work/private aliases and exports live there)"
 echo "installed. startup (ms):"
 for _ in 1 2 3 4 5; do
   s=$(date +%s%N); zsh -i -c exit </dev/null >/dev/null 2>&1; e=$(date +%s%N)

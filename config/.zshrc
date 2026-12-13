@@ -121,8 +121,7 @@ alias cd=zd
 
 # --- personal (was ai.env, aliases.env, completion-for-pnpm.zsh) -------------
 export RTK_TELEMETRY_DISABLED=1 CLAUDE_CODE_NO_FLICKER=1
-export GITHUB_USER=urbanisierung OKTA_NAME=adam.urban
-export TSUGA_CLUSTER_ID=5ff4-gq62e-6dng
+export GITHUB_USER=urbanisierung
 export JAVA_HOME=/usr/lib/jvm/java-25-openjdk
 export MAGICK_CONFIGURE_PATH=$HOME/.config/ImageMagick.policy.xml
 
@@ -134,17 +133,9 @@ alias update='sudo dnf upgrade --refresh && hyprpm update && hyprpm enable hypre
 alias update2='sudo dnf upgrade --refresh --exclude="systemd*,java-25-openjdk*" && hyprpm update && hyprpm enable hyprexpo'
 alias extmon=arandr
 alias fix-portal='xdg-open http://$(ip --oneline route get 1.1.1.1 | awk "{print \$3}")'
-alias gci="google-chrome --user-data-dir=$HOME/.config/google-chrome-insecure --ignore-certificate-errors --unsafely-treat-insecure-origin-as-secure=https://camunda.local"
 alias chrome-insecure="google-chrome --ignore-certificate-errors --disable-web-security --user-data-dir=$HOME/docs/chrome-temp"
 alias narro-chrome="google-chrome --new-window --ozone-platform=wayland --remote-debugging-port=9222 --user-data-dir=$HOME/.narro-chrome"
 alias narro-rec='npx @getnarro/cli record recording --connect --html demo.html'
-
-# camunda
-alias pf_accounts='kubectl port-forward -n accounts deployments/accounts 9000:9000'
-alias tshlogin='tsh login --proxy=camunda.teleport.sh --auth=okta' tshls='tsh kube ls'
-alias tshh="echo 'tsh kube login dev-worker-2'"
-alias vpnup='openvpn3 session-start --config ~/camunda-data/vpn/camunda.ovpn' vpnlist='openvpn3 sessions-list'
-alias vpndown='openvpn3 sessions-list | awk '\''/^[[:space:]]*Path:/ {print $2}'\'' | xargs -r -I{} openvpn3 session-manage --path {} --disconnect'
 
 # pnpm completion (tabtab: asks pnpm on Tab, costs nothing at startup)
 _pnpm_completion() {
@@ -155,6 +146,8 @@ _pnpm_completion() {
 }
 compdef _pnpm_completion pnpm
 
+# work/private bits, not in this public repo (see scripts/zsh-install.sh)
+[[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
 [[ -r ~/github.com/urbanisierung/ai-kit-personal/dotfiles/.zshrc.ai ]] && source ~/github.com/urbanisierung/ai-kit-personal/dotfiles/.zshrc.ai
 
 # --- tools (cached init scripts) -------------------------------------------------
