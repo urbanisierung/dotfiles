@@ -17,7 +17,7 @@ Machine: Fedora + Hyprland (omarchy fork `urbanisierung/omarchy`), CLI `magic` (
 | `rsync-sync.sh` | DELETE | `magic sync` (inotify jobs + systemd) |
 | `.lifeos/` | DELETE | editor dashboard state for `backup.sh`, no user data |
 | `config/.zshrc`, `scripts/shell-audit.sh`, `zsh-install.sh`, `zsh-restore.sh` | KEEP | new, required |
-| `config/starship.toml` | KEEP | only copy of prompt config |
+| `config/starship.toml` | DELETE | starship not installed; prompt is built into `.zshrc` |
 | `config/alias-scripts.sh` | KEEP | git/tmux helpers; not clearly covered by magic |
 | `config/settings.json`, `vscode/*` | KEEP | only copy of VS Code settings/extension list |
 | `zed/*` | KEEP | only copy of Zed settings |
@@ -25,9 +25,9 @@ Machine: Fedora + Hyprland (omarchy fork `urbanisierung/omarchy`), CLI `magic` (
 | `wallpaper/*` (rest) | KEEP | user images. MOVE candidate: omarchy themes/backgrounds |
 | `bin/emoji`, `config/emoji.txt` | KEEP | rofi/xclip based; omarchy has no emoji picker. MOVE candidate: port to wofi/wl-copy in omarchy |
 | `bin/jog` | KEEP | per-dir history helper; unsure vs atuin/magic rr |
-| `install.sh` | KEEP | apt/Ubuntu only, outdated for Fedora; i3 bits (arandr, font-awesome) and work Teleport login removed. MOVE candidate: omarchy `install/` |
+| `install.sh` | DELETE | apt/Ubuntu only; Fedora setup lives in the omarchy fork `install/` |
 | `sync.sh` | KEEP | rewritten, no references to deleted files; `bin/*` now goes to `/usr/local/bin` |
 | `README.md` | KEEP | i3 entries removed |
 | `FEATURES.md` | KEEP | spec for the `mxr` tool, not a dotfile. MOVE to the mxr repo |
 
-Owner decisions: the `install.sh` Docker/Teleport/gcloud sections (work values should live in the private repo); whether `bin/jog` is still used; the old `README.md` tool list (many entries are likely stale).
+Owner decisions: whether `bin/jog` is still used; the old `README.md` tool list (many entries are likely stale).

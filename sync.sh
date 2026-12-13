@@ -4,7 +4,6 @@
 if [ "$1" = "get" ]; then
   cp ~/.config/wallpaper/* wallpaper/
   cp ~/.zshrc config/
-  cp ~/.config/starship.toml config/
   cp ~/.config/Code/User/settings.json config/
   cp -r ~/.config/zed/* zed/
 fi
@@ -16,7 +15,6 @@ if [ "$1" = "push" ]; then
   cp config/settings.json ~/.config/Code/User/settings.json
   cp zed/* ~/.config/zed/
   cp config/.zshrc ~/
-  cp config/starship.toml ~/.config/
   cp config/emoji.txt ~/.config/
   sudo cp bin/* /usr/local/bin
 fi

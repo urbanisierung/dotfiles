@@ -166,7 +166,6 @@ sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
 - [tmpmail](https://github.com/sdushantha/tmpmail) - temp mail addresses via command line
 - [icloud-for-linux](https://snapcraft.io/install/icloud-for-linux/ubuntu) - icloud for linux: makes it ieasier to use the icloud suite under linux
 - [atuin](https://atuin.sh/) - magic bash search
-- [starship](https://starship.rs/) - nice terminal addition
 - [nerdfonts](https://www.nerdfonts.com/) - nerd fonts
 - [nushell](https://www.nushell.sh/) - adds useful pipelines to your terminal
 - [exa](https://github.com/ogham/exa) - better ls
