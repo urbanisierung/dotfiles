@@ -9,7 +9,7 @@
      \/                               \/     \/
 ```
 
-Config files for i3, zsh and some scripts. Furthermore useful apps I use all the time.
+Config files for zsh, editors and some scripts (desktop/Hyprland config lives in the omarchy fork; backup/sync in `magic`). Furthermore useful apps I use all the time.
 
 ## sync config files
 
@@ -131,11 +131,6 @@ sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
 
 ## System
 
-- [i3](https://i3wm.org/) - the very very best window manager for linux
-  - i3blocks, rofi, aptitude
-    - use `rofi-theme-selector` to change rofi theme
-  - i3blocks [booklets](https://vivien.github.io/i3blocks/blocklets)
-  - [my i3blocks booklets](https://github.com/urbanisierung/i3blocks-booklets)
 - [zsh](http://www.zsh.org/)
 - [oh-my-zsh](https://github.com/robbyrussell/oh-my-zsh/wiki/Installing-ZSH)
 - [zinit](https://github.com/zdharma/zinit)
@@ -151,7 +146,6 @@ sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
 - [neofetch](https://github.com/dylanaraps/neofetch) - information tool
 - [pywal](https://github.com/dylanaraps/pywal) - generate and change color schemes
 - [ktop](https://github.com/ynqa/ktop) - top for k8s
-- [arandr](https://christian.amsuess.com/tools/arandr/) - simple gui for xrandr
 - [tig](https://github.com/jonas/tig) - text mode interface for git
 - [ngrok](https://ngrok.com/) - tunnel your local project easily
 - [svgo](https://github.com/svg/svgo) - svg optimizer
@@ -171,14 +165,12 @@ sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
 - [fd](https://github.com/sharkdp/fd) - better `find`
 - [tmpmail](https://github.com/sdushantha/tmpmail) - temp mail addresses via command line
 - [icloud-for-linux](https://snapcraft.io/install/icloud-for-linux/ubuntu) - icloud for linux: makes it ieasier to use the icloud suite under linux
-- [font-awesome]: `sudo apt install fonts-font-awesome` - needed for icons in i3blocks
 - [atuin](https://atuin.sh/) - magic bash search
 - [starship](https://starship.rs/) - nice terminal addition
 - [nerdfonts](https://www.nerdfonts.com/) - nerd fonts
 - [nushell](https://www.nushell.sh/) - adds useful pipelines to your terminal
 - [exa](https://github.com/ogham/exa) - better ls
 - [translate-shell](https://github.com/soimort/translate-shell) - translations in your shell
-- [crow-translate](https://github.com/crow-translate/crow-translate) - translations in your shell - used with rofi
 - [xan](https://github.com/medialab/xan) - view csv files in the terminal
 
 ### login screen background
