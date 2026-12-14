@@ -29,4 +29,4 @@ Machine: Fedora + Hyprland (omarchy fork `urbanisierung/omarchy`), CLI `magic` (
 | `README.md` | KEEP | i3 entries removed |
 | `FEATURES.md` | KEEP | spec for the `mxr` tool, not a dotfile. MOVE to the mxr repo |
 
-Owner decisions: the old `README.md` tool list (many entries are likely stale).
+README tool list rewritten to what is actually installed.
