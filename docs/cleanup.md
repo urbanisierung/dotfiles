@@ -24,10 +24,9 @@ Machine: Fedora + Hyprland (omarchy fork `urbanisierung/omarchy`), CLI `magic` (
 | `chrome/SavePinnedTabs_*.json` | KEEP | user data (pinned tabs) |
 | `wallpaper/*` (rest) | KEEP | user images. MOVE candidate: omarchy themes/backgrounds |
 | `bin/emoji`, `config/emoji.txt` | KEEP | rofi/xclip based; omarchy has no emoji picker. MOVE candidate: port to wofi/wl-copy in omarchy |
-| `bin/jog` | KEEP | per-dir history helper; unsure vs atuin/magic rr |
 | `install.sh` | DELETE | apt/Ubuntu only; Fedora setup lives in the omarchy fork `install/` |
 | `sync.sh` | KEEP | rewritten, no references to deleted files; `bin/*` now goes to `/usr/local/bin` |
 | `README.md` | KEEP | i3 entries removed |
 | `FEATURES.md` | KEEP | spec for the `mxr` tool, not a dotfile. MOVE to the mxr repo |
 
-Owner decisions: whether `bin/jog` is still used; the old `README.md` tool list (many entries are likely stale).
+Owner decisions: the old `README.md` tool list (many entries are likely stale).
