@@ -198,8 +198,8 @@ _prompt() {
     local staged= dirty=
     [[ $out == *$'\n'[12u]' '[^.]* ]] && staged=' ✚'
     [[ $out == *$'\n'[12u]' '?[^.]* || $out == *$'\n''? '* ]] && dirty=' ±'
-    if [[ -n $staged$dirty ]]; then _p_seg yellow black "$b$staged$dirty"
-    else _p_seg green black "$b"; fi
+    if [[ -n $staged$dirty ]]; then _p_seg red white "%B$b$staged$dirty%b"   # dirty: red, white text
+    else _p_seg green black "%B$b%b"; fi
   fi
   PROMPT="$_p%k%F{$_p_bg}"$''"%f "
 }
