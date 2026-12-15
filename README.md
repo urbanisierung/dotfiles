@@ -24,6 +24,7 @@ Shell, editor and small app config. Related repos:
 | `config/settings.json`, `vscode/` | VS Code settings and extension list |
 | `zed/` | Zed settings and keymap |
 | `bin/emoji`, `config/emoji.txt` | emoji picker |
+| `config/magic/`, `config/eee/favorites` | magic config: palette (`palette.toml`), Claude profiles (`claude.toml`), `backup.toml`, `drive.toml`, `teach.toml`, eee favorites. `sync.sh` skips a file that looks like it holds a secret; the ee store, tokens, histories, `sync.toml` and `slack.toml` stay out |
 | `chrome/` | exported pinned tabs |
 | `wallpaper/` | wallpapers |
 | `docs/cleanup.md` | what was removed and why |
