@@ -161,7 +161,7 @@ _cached magic magic init zsh
 # --- prompt: agnoster look, one git call, no prompt_subst -----------------------
 # kubeon/kubeoff toggle the k8s context segment (off by default, as before)
 # PROMPT_GIT_UNTRACKED=normal counts untracked files as dirty (slower in big repos)
-# git colours: red = changes not added, yellow = all staged, magenta = clean but
+# git colours: red = changes not added, yellow = all staged, orange = clean but
 # behind upstream (pull), green = clean. ⇣N behind / ⇡N ahead of the last fetch.
 # A background `git fetch` keeps ⇣ current: at most every PROMPT_GIT_FETCH_MIN
 # minutes (default 5) per repo; 0 turns it off. The result shows on the next prompt.
@@ -226,7 +226,7 @@ _prompt() {
     (( ahead )) && ab+=" ⇡$ahead"
     if [[ -n $dirty ]]; then _p_seg red white "%B$b$staged$dirty$ab%b"     # not added: red
     elif [[ -n $staged ]]; then _p_seg yellow black "%B$b$staged$ab%b"   # all added, not committed: yellow
-    elif (( behind )); then _p_seg magenta white "%B$b$ab%b"             # clean, pull needed: magenta
+    elif (( behind )); then _p_seg 208 black "%B$b$ab%b"                 # clean, pull needed: fixed 256-colour orange
     else _p_seg 34 black "%B$b$ab%b"; fi                                 # clean (maybe ⇡ push): green
     [[ $out == *$'\n''# branch.upstream '* ]] && _p_fetch
   fi
