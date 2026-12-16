@@ -161,8 +161,14 @@ _cached magic magic init zsh
 # --- prompt: agnoster look, one git call, no prompt_subst -----------------------
 # kubeon/kubeoff toggle the k8s context segment (off by default, as before)
 # PROMPT_GIT_UNTRACKED=normal counts untracked files as dirty (slower in big repos)
+# git colours: red = changes not added, yellow = all staged, magenta = clean but
+# behind upstream (pull), green = clean. ⇣N behind / ⇡N ahead of the last fetch.
+# A background `git fetch` keeps ⇣ current: at most every PROMPT_GIT_FETCH_MIN
+# minutes (default 5) per repo; 0 turns it off. The result shows on the next prompt.
 kubeon() { _p_kube=1 }
 kubeoff() { _p_kube= }
+zmodload -F zsh/datetime p:EPOCHSECONDS
+typeset -gA _p_fetched
 _p_seg() {
   if [[ -n $_p_bg && $1 != $_p_bg ]]; then _p+="%K{$1}%F{$_p_bg}"$''"%F{$2}"
   else _p+="%K{$1}%F{$2}"; fi
@@ -171,10 +177,23 @@ _p_seg() {
 _p_ingit() {
   local d=$PWD
   while true; do
-    [[ -e $d/.git ]] && return 0
+    [[ -e $d/.git ]] && { _p_root=$d; return 0 }
     [[ $d == / || -z $d ]] && return 1
     d=${d:h}
   done
+}
+_p_fetch() {
+  local min=${PROMPT_GIT_FETCH_MIN:-5}
+  (( min > 0 )) || return
+  (( EPOCHSECONDS - ${_p_fetched[$_p_root]:-0} < min * 60 )) && return
+  _p_fetched[$_p_root]=$EPOCHSECONDS
+  # skip if any shell (or you) fetched recently; worktrees just use the timer
+  local recent=( $_p_root/.git/FETCH_HEAD(Nmm-$min) )
+  (( $#recent )) && return
+  # never prompt for credentials; detached so no job notices
+  ( GIT_TERMINAL_PROMPT=0 \
+    GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh} -o BatchMode=yes -o ConnectTimeout=5" \
+    command git -C $_p_root fetch --quiet --no-auto-maintenance &>/dev/null & )
 }
 _prompt() {
   local st=$? sym= out b kc ctx
@@ -195,11 +214,21 @@ _prompt() {
     b=${${out#*$'\n'\# branch.head }%%$'\n'*}
     [[ $b == '(detached)' ]] && b="➦ ${${${out#*$'\n'\# branch.oid }%%$'\n'*}[1,7]}"
     b=$''" ${b//\%/%%}"
-    local staged= dirty=
+    local staged= dirty= ab= ahead=0 behind=0
     [[ $out == *$'\n'[12u]' '[^.]* ]] && staged=' ✚'
     [[ $out == *$'\n'[12u]' '?[^.]* || $out == *$'\n''? '* ]] && dirty=' ±'
-    if [[ -n $staged$dirty ]]; then _p_seg red white "%B$b$staged$dirty%b"   # dirty: red, white text
-    else _p_seg 34 black "%B$b%b"; fi       # clean: fixed 256-colour green
+    if [[ $out == *$'\n''# branch.ab '* ]]; then
+      ab=${${out#*$'\n'\# branch.ab }%%$'\n'*}   # "+A -B" vs. last fetched upstream
+      ahead=${${ab%% *}#+} behind=${${ab##* }#-}
+    fi
+    ab=
+    (( behind )) && ab+=" ⇣$behind"
+    (( ahead )) && ab+=" ⇡$ahead"
+    if [[ -n $dirty ]]; then _p_seg red white "%B$b$staged$dirty$ab%b"     # not added: red
+    elif [[ -n $staged ]]; then _p_seg yellow black "%B$b$staged$ab%b"   # all added, not committed: yellow
+    elif (( behind )); then _p_seg magenta white "%B$b$ab%b"             # clean, pull needed: magenta
+    else _p_seg 34 black "%B$b$ab%b"; fi                                 # clean (maybe ⇡ push): green
+    [[ $out == *$'\n''# branch.upstream '* ]] && _p_fetch
   fi
   PROMPT="$_p%k%F{$_p_bg}"$''"%f "
 }
