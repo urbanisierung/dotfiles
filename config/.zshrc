@@ -158,7 +158,7 @@ _cached entire entire completion zsh
 _cached kubectl kubectl completion zsh      # `k` completes too (aliases expand)
 _cached magic magic init zsh
 
-# --- prompt: agnoster look, one git call, no prompt_subst -----------------------
+# --- prompt: agnoster look on two lines, one git call, no prompt_subst ----------
 # kubeon/kubeoff toggle the k8s context segment (off by default, as before)
 # PROMPT_GIT_UNTRACKED=normal counts untracked files as dirty (slower in big repos)
 # git colours: red = changes not added, yellow = all staged, orange = clean but
@@ -230,7 +230,8 @@ _prompt() {
     else _p_seg 34 black "%B$b$ab%b"; fi                                 # clean (maybe ⇡ push): green
     [[ $out == *$'\n''# branch.upstream '* ]] && _p_fetch
   fi
-  PROMPT="$_p%k%F{$_p_bg}"$''"%f "
+  # two lines: dir + git above, cursor below (❯ red if the last command failed)
+  PROMPT="$_p%k%F{$_p_bg}"$''"%f"$'\n''%F{%(?.34.red)}❯%f '
 }
 precmd_functions=(_prompt ${precmd_functions:#_prompt})
 
