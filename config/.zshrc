@@ -161,6 +161,8 @@ _cached magic magic init zsh
 # --- prompt: agnoster look, one git call, no prompt_subst -----------------------
 # kubeon/kubeoff toggle the k8s context segment (off by default, as before)
 # PROMPT_GIT_UNTRACKED=normal counts untracked files as dirty (slower in big repos)
+# git colours: red = changes not added, yellow = all staged, magenta = clean but
+# behind upstream (pull), green = clean. ⇣N behind / ⇡N ahead of the last fetch.
 kubeon() { _p_kube=1 }
 kubeoff() { _p_kube= }
 _p_seg() {
@@ -195,11 +197,20 @@ _prompt() {
     b=${${out#*$'\n'\# branch.head }%%$'\n'*}
     [[ $b == '(detached)' ]] && b="➦ ${${${out#*$'\n'\# branch.oid }%%$'\n'*}[1,7]}"
     b=$''" ${b//\%/%%}"
-    local staged= dirty=
+    local staged= dirty= ab= ahead=0 behind=0
     [[ $out == *$'\n'[12u]' '[^.]* ]] && staged=' ✚'
     [[ $out == *$'\n'[12u]' '?[^.]* || $out == *$'\n''? '* ]] && dirty=' ±'
-    if [[ -n $staged$dirty ]]; then _p_seg red white "%B$b$staged$dirty%b"   # dirty: red, white text
-    else _p_seg 34 black "%B$b%b"; fi       # clean: fixed 256-colour green
+    if [[ $out == *$'\n''# branch.ab '* ]]; then
+      ab=${${out#*$'\n'\# branch.ab }%%$'\n'*}   # "+A -B" vs. last fetched upstream
+      ahead=${${ab%% *}#+} behind=${${ab##* }#-}
+    fi
+    ab=
+    (( behind )) && ab+=" ⇣$behind"
+    (( ahead )) && ab+=" ⇡$ahead"
+    if [[ -n $dirty ]]; then _p_seg red white "%B$b$staged$dirty$ab%b"     # not added: red
+    elif [[ -n $staged ]]; then _p_seg yellow black "%B$b$staged$ab%b"   # all added, not committed: yellow
+    elif (( behind )); then _p_seg magenta white "%B$b$ab%b"             # clean, pull needed: magenta
+    else _p_seg 34 black "%B$b$ab%b"; fi                                 # clean (maybe ⇡ push): green
   fi
   PROMPT="$_p%k%F{$_p_bg}"$''"%f "
 }
