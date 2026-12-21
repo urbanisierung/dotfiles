@@ -161,7 +161,7 @@ _cached magic magic init zsh
 # --- prompt: agnoster look on two lines, one git call, no prompt_subst ----------
 # kubeon/kubeoff toggle the k8s context segment (off by default, as before)
 # PROMPT_GIT_UNTRACKED=no skips the scan for untracked files (faster in huge repos)
-# git colours: red ± = tracked changes not added, yellow ✚ = all staged, magenta ?
+# git colours: red ± = tracked changes not added, yellow ✚ = all staged, violet ?
 # = only new untracked files, orange = clean but behind upstream (pull), green =
 # clean. ? also marks untracked files next to ± or ✚. ⇣N behind / ⇡N ahead of the
 # last fetch.
@@ -227,11 +227,13 @@ _prompt() {
     ab=
     (( behind )) && ab+=" ⇣$behind"
     (( ahead )) && ab+=" ⇡$ahead"
-    if [[ -n $dirty ]]; then _p_seg red white "%B$b$staged$dirty$new$ab%b"   # not added: red
-    elif [[ -n $staged ]]; then _p_seg yellow black "%B$b$staged$new$ab%b" # all added, not committed: yellow
-    elif [[ -n $new ]]; then _p_seg magenta white "%B$b$new$ab%b"          # only untracked files: magenta
-    elif (( behind )); then _p_seg 208 black "%B$b$ab%b"                 # clean, pull needed: fixed 256-colour orange
-    else _p_seg 34 black "%B$b$ab%b"; fi                                 # clean (maybe ⇡ push): green
+    # fixed 256 colours, not the theme's pastel ANSI ones: text/background
+    # contrast stays >= 5:1 (WCAG AA) whatever the terminal theme is
+    if [[ -n $dirty ]]; then _p_seg 160 231 "%B$b$staged$dirty$new$ab%b"   # not added: red, white text (5.4:1)
+    elif [[ -n $staged ]]; then _p_seg 220 16 "%B$b$staged$new$ab%b"      # all added, not committed: yellow (15:1)
+    elif [[ -n $new ]]; then _p_seg 141 16 "%B$b$new$ab%b"                # only untracked files: violet (7.7:1)
+    elif (( behind )); then _p_seg 208 16 "%B$b$ab%b"                     # clean, pull needed: orange (8.7:1)
+    else _p_seg 34 16 "%B$b$ab%b"; fi                                     # clean (maybe ⇡ push): green (7.1:1)
     [[ $out == *$'\n''# branch.upstream '* ]] && _p_fetch
   fi
   # two lines: dir + git above, cursor below (❯ red if the last command failed)
