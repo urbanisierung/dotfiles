@@ -160,9 +160,11 @@ _cached magic magic init zsh
 
 # --- prompt: agnoster look on two lines, one git call, no prompt_subst ----------
 # kubeon/kubeoff toggle the k8s context segment (off by default, as before)
-# PROMPT_GIT_UNTRACKED=normal counts untracked files as dirty (slower in big repos)
-# git colours: red = changes not added, yellow = all staged, orange = clean but
-# behind upstream (pull), green = clean. ⇣N behind / ⇡N ahead of the last fetch.
+# PROMPT_GIT_UNTRACKED=no skips the scan for untracked files (faster in huge repos)
+# git colours: red ± = tracked changes not added, yellow ✚ = all staged, magenta ?
+# = only new untracked files, orange = clean but behind upstream (pull), green =
+# clean. ? also marks untracked files next to ± or ✚. ⇣N behind / ⇡N ahead of the
+# last fetch.
 # A background `git fetch` keeps ⇣ current: at most every PROMPT_GIT_FETCH_MIN
 # minutes (default 5) per repo; 0 turns it off. The result shows on the next prompt.
 kubeon() { _p_kube=1 }
@@ -209,14 +211,15 @@ _prompt() {
     [[ -n $ctx ]] && _p_seg cyan black "⎈ ${ctx//\%/%%}"
   fi
   if _p_ingit && out=$(GIT_OPTIONAL_LOCKS=0 command git status --porcelain=v2 --branch \
-      --untracked-files=${PROMPT_GIT_UNTRACKED:-no} 2>/dev/null); then
+      --untracked-files=${PROMPT_GIT_UNTRACKED:-normal} 2>/dev/null); then
     out=$'\n'$out
     b=${${out#*$'\n'\# branch.head }%%$'\n'*}
     [[ $b == '(detached)' ]] && b="➦ ${${${out#*$'\n'\# branch.oid }%%$'\n'*}[1,7]}"
     b=$''" ${b//\%/%%}"
-    local staged= dirty= ab= ahead=0 behind=0
+    local staged= dirty= new= ab= ahead=0 behind=0
     [[ $out == *$'\n'[12u]' '[^.]* ]] && staged=' ✚'
-    [[ $out == *$'\n'[12u]' '?[^.]* || $out == *$'\n''? '* ]] && dirty=' ±'
+    [[ $out == *$'\n'[12u]' '?[^.]* ]] && dirty=' ±'
+    [[ $out == *$'\n''? '* ]] && new=' ?'
     if [[ $out == *$'\n''# branch.ab '* ]]; then
       ab=${${out#*$'\n'\# branch.ab }%%$'\n'*}   # "+A -B" vs. last fetched upstream
       ahead=${${ab%% *}#+} behind=${${ab##* }#-}
@@ -224,8 +227,9 @@ _prompt() {
     ab=
     (( behind )) && ab+=" ⇣$behind"
     (( ahead )) && ab+=" ⇡$ahead"
-    if [[ -n $dirty ]]; then _p_seg red white "%B$b$staged$dirty$ab%b"     # not added: red
-    elif [[ -n $staged ]]; then _p_seg yellow black "%B$b$staged$ab%b"   # all added, not committed: yellow
+    if [[ -n $dirty ]]; then _p_seg red white "%B$b$staged$dirty$new$ab%b"   # not added: red
+    elif [[ -n $staged ]]; then _p_seg yellow black "%B$b$staged$new$ab%b" # all added, not committed: yellow
+    elif [[ -n $new ]]; then _p_seg magenta white "%B$b$new$ab%b"          # only untracked files: magenta
     elif (( behind )); then _p_seg 208 black "%B$b$ab%b"                 # clean, pull needed: fixed 256-colour orange
     else _p_seg 34 black "%B$b$ab%b"; fi                                 # clean (maybe ⇡ push): green
     [[ $out == *$'\n''# branch.upstream '* ]] && _p_fetch
