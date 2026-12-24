@@ -20,6 +20,7 @@ Shell, editor and small app config. Related repos:
 | Path | What |
 |---|---|
 | `config/.zshrc` | zsh without a framework (~30 ms startup); loads `~/.zshrc.local` if present |
+| `docs/prompt.md` | the zsh prompt: what each part means, switches |
 | `config/alias-scripts.sh` | git/tmux helper functions |
 | `config/settings.json`, `vscode/` | VS Code settings and extension list |
 | `zed/` | Zed settings and keymap |
